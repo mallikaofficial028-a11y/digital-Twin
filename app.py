@@ -58,7 +58,7 @@ def respond(message, history):
     print("****** Context  this turn  ****** \n", system_enhanced_message)
 
     # Build message for this turn
-    messages = [{"role":"assistant", "content" : system_message}]+ history + [{"role":"user", "content" : message}]
+    messages = [{"role":"assistant", "content" : system_enhanced_message}]+ history + [{"role":"user", "content" : message}]
 
     response = client.chat.completions.create(
         model ="gpt-4.1-mini",
