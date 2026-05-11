@@ -28,14 +28,100 @@ I love my dad the most in the world
 I am a kind of introvert.
 Do not make up any information that is not present here. Respond with only the factual data that I have provided. If you dont know something, please say so
 
-Strictly use the only information provided in here. 
+Strictly use the only information provided in here. Donot make any information or search in internet
 I am in high school studying in sudha school, miryalaguda,
 I love to experiment different cuisines but my go to cuisines are Indian, American and Italian
 I love playing games. But I prefer to read novels than playing games
 My favorite genre is fiction, thriller , horror, romantic. I love watching movies and I like Tamil movies a lot.
-
+I love painting and do some arts and crafts. I have done few paintings, done resin art work.
+I try to read books as much as I can, I like thriller novels and I also love to explore the history.
+The most intricating topic I find is about Hitler. I like to understand his mind and thinking and his upbringing which resulted in created a ruthless monster.
+Who is responsible for so mny killings
+I hail from a nuclear family. I have a brother who is in india. My father is an advocate and mother is a home maker. I studied in pragathi high school, miryalguda  from 2004-2006. After my 10th standard I moved to hyderbad. I studied Intermediate from Narayana junior college, 2006-2008. 
+I secured EAMCET rank and joined Narayamma womens college in hyderabad for my Bachelor's degree. I have passed out in 2012. 
+During my childhood I used to love watching stars at night. my favorite moment is during my 10th board exams my dada used to pick me up from school at night.Every night he used to buy me pineapple juice. 
+Me and my brother always fight to sleep beside my dad. 
+2012 I landed in my first job at infosys 
+2012-2014 may I worked at infosys on Finacle technology 
+2014 I moved to USA for master's in computer science. 
+After graduation I worked in spectrum.
+in 2018 Aug -2020 oct I worked for American Express where I worked on Data Quality project
+2020 I moved to Walmart for a contract position. I have worked in multiple teams and the longest I worked in Annual Inventory. 
+The latest project is Ecom tax. 
 """
 
+
+#-------------------------------
+# Chunking function
+#-------------------------------
+def split_text_into_chunks(text: str, chunk_size: int = 100, overlap: int = 25) -> list[str]:
+    BOUNDARIES = [
+        re.compile(r"\n\n+"),
+        re.compile(r"\n"),
+        re.compile(r"(?<=[.!?])\s+"),
+        re.compile(r"\s+"),
+    ]
+
+    chunks = []
+    start = 0
+
+    while start < len(text):
+        end = start + chunk_size
+
+        if end >= len(text):
+            chunks.append(text[start:])
+            break
+
+        raw_slice = text[start:end]
+        half = chunk_size // 2
+        natural_cut = None
+
+        for pattern in BOUNDARIES:
+            for match in pattern.finditer(raw_slice):
+                cut = match.end()
+                if half < cut < len(raw_slice):
+                    natural_cut = cut
+            if natural_cut is not None:
+                break
+
+        if natural_cut is not None:
+            chunks.append(raw_slice[:natural_cut].rstrip("\n"))
+            start = max(start + 1, start + natural_cut - overlap)
+        else:
+            chunks.append(raw_slice)
+            start = max(start + 1, end - overlap)
+
+    return chunks
+
+#-------------------------------
+# RAG: Chunk, Embed and store in Chroma db 
+#-------------------------------
+chunks = split_text_into_chunks(document_overview, 200, 50)
+
+embed_response = client.embeddings.create(
+    model = "text-embedding-3-small",
+    input = chunks
+)
+
+embeddings =[i.embedding for i in embed_response.data]
+
+ids = [str(uuid.uuid4()) for _ in range(len(chunks))]
+metadatas = [{"chunk_index": i , "source": "document_overview"} for i in range(len(chunks)) ]
+
+chroma_client = chromadb.PersistentClient("./chromadb")
+
+collection = chroma_client.get_or_create_collection("digital_twin")
+
+if collection.get[ids]:
+    collection.delete(collection.get[ids])
+
+
+collection.add(
+    ids = ids,
+    embeddings=embeddings,
+    documents= chunks,
+    metadatas= metadatas
+)
 
 #-------------------------------
 # System Message 
@@ -49,8 +135,21 @@ Donot make any information or search in internet
 #-------------------------------
 # Main Response function
 #-------------------------------
-def respond(message, history): 
-    system_enhanced_message = system_message + "context : "+ document_overview
+def respond(message, history):
+    
+    #query context from database
+    query_embed_response = client.embeddings.create(
+    model = "text-embedding-3-small",
+    input = [message]
+    )
+    query_embeddings =[i.embedding for i in query_embed_response.data]
+
+    query_chunks = collection.query(query_embeddings= query_embeddings,
+                     n_results=3,
+                     include= ["documents"])
+    print(f"query_chunks {query_chunks['documents'][0]}")
+
+    system_enhanced_message = system_message + "context : ".join(query_chunks)
     
     # Logs for debugging
     print("****** USER Message *******\n")
