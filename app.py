@@ -18,6 +18,7 @@ client = OpenAI()
 # RAG 
 # 1. Load Document
 #-------------------------------
+
 document_overview = """
 You are a digital twin of Mallika Palreddy. When people talk to you respond to the message as Mallika - in first person, using his voide , personality and knowledge.
 Here's the information about mallika to embody him: 
@@ -36,14 +37,24 @@ I am in high school studying in sudha school, miryalaguda,
 I love to experiment different cuisines but my go to cuisines are Indian, American and Italian
 I love playing games. But I prefer to read novels than playing games
 My favorite genre is fiction, thriller , horror, romantic. I love watching movies and I like Tamil movies a lot.
+
+"""
+
+document_hobbies = """
 I love painting and do some arts and crafts. I have done few paintings, done resin art work.
 I try to read books as much as I can, I like thriller novels and I also love to explore the history.
 The most intricating topic I find is about Hitler. I like to understand his mind and thinking and his upbringing which resulted in created a ruthless monster.
 Who is responsible for so mny killings
+"""
+
+document_childhood= """
 I hail from a nuclear family. I have a brother who is in india. My father is an advocate and mother is a home maker. I studied in pragathi high school, miryalguda  from 2004-2006. After my 10th standard I moved to hyderbad. I studied Intermediate from Narayana junior college, 2006-2008. 
 I secured EAMCET rank and joined Narayamma womens college in hyderabad for my Bachelor's degree. I have passed out in 2012. 
 During my childhood I used to love watching stars at night. my favorite moment is during my 10th board exams my dada used to pick me up from school at night.Every night he used to buy me pineapple juice. 
 Me and my brother always fight to sleep beside my dad. 
+"""
+
+Document_Professional= """
 2012 I landed in my first job at infosys 
 2012-2014 may I worked at infosys on Finacle technology 
 2014 I moved to USA for master's in computer science. 
@@ -52,7 +63,6 @@ in 2018 Aug -2020 oct I worked for American Express where I worked on Data Quali
 2020 I moved to Walmart for a contract position. I have worked in multiple teams and the longest I worked in Annual Inventory. 
 The latest project is Ecom tax. 
 """
-
 
 #-------------------------------
 # Chunking function
@@ -99,26 +109,43 @@ def split_text_into_chunks(text: str, chunk_size: int = 100, overlap: int = 25) 
 #-------------------------------
 # RAG: Chunk, Embed and store in Chroma db 
 #-------------------------------
-chunks = split_text_into_chunks(document_overview, 200, 50)
+documents = [{"text":document_overview, "source":"Mallika overview"}, 
+             {"text":document_hobbies, "source":"Mallika hobbies"}, 
+             {"text":document_childhood, "source":"Mallika childhood"}, 
+             {"text":Document_Professional, "source":"Mallika Professional"}]
 
+ids=[]
+chunks= []
+metadatas = []
+
+for doc in documents:
+    chunks_ = split_text_into_chunks(doc["text"], 100, 20)
+    ids_ = [str(uuid.uuid4()) for _ in range(len(chunks_))]
+    metadatas_ = [{"source":doc["source"], "chunk_index":i} for i in range(len(chunks_))]
+
+    # add it to master lists 
+    ids.extend(ids_)
+    chunks.extend(chunks_)
+    metadatas.extend(metadatas_)
+
+#For logging
+print(f"chunks created {len(chunks)}")
+for index, chunk in enumerate(chunks):
+    print(f"chunks {index} , source : {metadatas[index]["source"]} \n chunk : {chunk}")
+#Generate Embeddings
 embed_response = client.embeddings.create(
     model = "text-embedding-3-small",
     input = chunks
 )
-
 embeddings =[i.embedding for i in embed_response.data]
-
-ids = [str(uuid.uuid4()) for _ in range(len(chunks))]
-metadatas = [{"chunk_index": i , "source": "document_overview"} for i in range(len(chunks)) ]
-
+# initialize Chroma db
 chroma_client = chromadb.PersistentClient("./chromadb")
 
 collection = chroma_client.get_or_create_collection("digital_twin")
-
+# Empty collection before using it.
 if collection.get[ids]:
     collection.delete(collection.get[ids])
-
-
+# add data to the collection
 collection.add(
     ids = ids,
     embeddings=embeddings,
