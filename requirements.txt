@@ -2,4 +2,3 @@ openai
 gradio
 uuid
 chromadb
-re
