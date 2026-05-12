@@ -143,8 +143,8 @@ chroma_client = chromadb.PersistentClient("./chromadb")
 
 collection = chroma_client.get_or_create_collection("digital_twin")
 # Empty collection before using it.
-if collection.get[ids]:
-    collection.delete(collection.get[ids])
+if collection.get["ids"]:
+    collection.delete(collection.get["ids"])
 # add data to the collection
 collection.add(
     ids = ids,
