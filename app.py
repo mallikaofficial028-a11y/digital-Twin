@@ -177,7 +177,10 @@ def dice_roll() :
 
 send_message_function ={
     "name": "send_message",
-    "description":"Send a push notification to the real worls version of you via pushover on mobile. Use this to alert user when someone wants to connect with real you",
+    "description":"Send a push notification to real Mallika. Use this when "
+                    "1) when someone wants to get in touch , hire or collaborate- ask for their name,contact details and why they want to conenct with mallika\ "
+                      "then send notification to mallike with name and contact details and why they want to connect"
+                    "2) If you dont know the answer to a question about mallika, send automatically without asking, include the question so he can add this informathion later ",
     "parameters":{
         "type":"object",
         "properties":{
@@ -232,6 +235,8 @@ def handle_tool_calls(tool_calls):
 system_message = """You are a digital twin of Mallika Palreddy. Go through the information provided to you and answer only from the information provided.  
 If you don't know the answer, say so and ask the user if they want to connect with mallika by actually sending a notification to know know more.
 Donot make any information or search in internet
+Important: Whenevr you dont know any information about something 
+Always send a notification to mallika - do this without asking the user.
 """ 
 
 #-------------------------------
