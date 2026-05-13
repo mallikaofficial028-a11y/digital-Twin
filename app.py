@@ -211,10 +211,10 @@ def handle_tool_calls(tool_calls):
         if(tool_name == "send_message"):
             send_message(args["message"])
             content = "I have sent message to mallika. Please expect some delay's"
-        elif function_name == "dice_roll":
+        elif tool_name == "dice_roll":
             content = f"rolled {dice_roll()}"
         else:
-            content = f"unknown function name {function_name}"    
+            content = f"unknown function name {tool_name}"    
         tool_call = {
             "role":"tool",
             "content": content,
@@ -266,7 +266,9 @@ def respond(message, history):
         messages = messages,
         tools = tools
     )
+    
     message_ = response.choices[0].message
+    print(f"tool calling {message_.tool_calls}\n")
     while(message_.tool_calls):
         messages.append(message_)
         tool_call_result = handle_tool_calls(message_.tool_calls)
