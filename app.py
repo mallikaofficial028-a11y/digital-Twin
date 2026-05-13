@@ -249,7 +249,7 @@ def respond(message, history):
     while(message_.tool_calls):
         messages.append(message_)
         tool_call_result = handle_tool_calls(message_.tool_calls)
-        messages.append(tool_call_result)
+        messages.extend(tool_call_result)
 
         response = client.chat.completions.create(
         model ="gpt-4.1-mini",
