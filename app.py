@@ -167,6 +167,8 @@ tools =[]
 
 # Sending message
 def send_message(message) :
+    if PUSHOVER_USER is None or PUSHOVER_TOKEN is None: 
+        return "Notification failed: PUSHOVER is not configured properly"
     payload = {"token": PUSHOVER_TOKEN, "user": PUSHOVER_USER, "message" : message}
     requests.post(url = pushover_url, data = payload)
 # Roll a dice 
