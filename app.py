@@ -67,7 +67,7 @@ The latest project is Ecom tax.
 #-------------------------------
 # Chunking function
 #-------------------------------
-def split_text_into_chunks(text: str, chunk_size: int = 100, overlap: int = 25) -> list[str]:
+def split_text_into_chunks(text: str, chunk_size: int = 200, overlap: int = 50) -> list[str]:
     BOUNDARIES = [
         re.compile(r"\n\n+"),
         re.compile(r"\n"),
