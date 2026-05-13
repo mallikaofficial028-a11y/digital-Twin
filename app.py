@@ -119,7 +119,7 @@ chunks= []
 metadatas = []
 
 for doc in documents:
-    chunks_ = split_text_into_chunks(doc["text"], 100, 20)
+    chunks_ = split_text_into_chunks(doc["text"], 200, 50)
     ids_ = [str(uuid.uuid4()) for _ in range(len(chunks_))]
     metadatas_ = [{"source":doc["source"], "chunk_index":i} for i in range(len(chunks_))]
 
@@ -175,7 +175,7 @@ def respond(message, history):
     query_embeddings =[i.embedding for i in query_embed_response.data]
 
     query_chunks = collection.query(query_embeddings= query_embeddings,
-                     n_results=3,
+                     n_results=5,
                      include= ["documents"])
     print(f"query_chunks {query_chunks['documents'][0]}")
 
