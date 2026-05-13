@@ -177,9 +177,11 @@ def respond(message, history):
     query_chunks = collection.query(query_embeddings= query_embeddings,
                      n_results=5,
                      include= ["documents"])
-    print(f"query_chunks {query_chunks['documents'][0]}")
 
-    system_enhanced_message = system_message + "context : ".join(query_chunks)
+    print(f"query_chunks {query_chunks['documents'][0]}")
+    context = f"context ----/n".join(query_chunks['documents'][0])
+    
+    system_enhanced_message = system_message + "context : "+ context
     
     # Logs for debugging
     print("****** USER Message *******\n")
