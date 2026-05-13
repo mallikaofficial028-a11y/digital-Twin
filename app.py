@@ -5,6 +5,7 @@ import uuid
 import chromadb
 import re
 import requests 
+import json
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 PUSHOVER_TOKEN =  os.getenv("PUSHOVER_TOKEN")
