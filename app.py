@@ -292,4 +292,9 @@ def respond(message, history):
 #-------------------------------
 # Launch Gradio 
 #-------------------------------
-gr.ChatInterface(fn= respond).launch()
+gr.ChatInterface(
+    fn= respond,
+    title= "Mallika's Digital Twin",
+    description = "Chat with AI version of Mallika Palreddy. Ask about his expereice, projects or just say Hi",
+    examples = ["What's your background", "Tell me about your AI Experience", "What roles are you looking for"]
+    ).launch()
