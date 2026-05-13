@@ -6,6 +6,8 @@ import chromadb
 import re
 import requests 
 import json
+import random
+
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 PUSHOVER_TOKEN =  os.getenv("PUSHOVER_TOKEN")
@@ -163,9 +165,13 @@ collection.add(
 #-------------------------------
 tools =[]
 
+# Sending message
 def send_message(message) :
     payload = {"token": PUSHOVER_TOKEN, "user": PUSHOVER_USER, "message" : message}
     requests.post(url = pushover_url, data = payload)
+# Roll a dice 
+def dice_roll() :
+    return random.randint(1,6)
 
 send_message_function ={
     "name": "send_message",
@@ -182,7 +188,18 @@ send_message_function ={
     }
 }
 
+dice_roll_function = {
+    "name":"dice_roll",
+    "description": "Simulating six sided dice and roll. Use this when the user wants to roll a dice or need a random number",
+    "parameters":{
+            "type":"object",
+            "properties":{}
+        },
+    "required":[]
+}
+
 tools.append({"type":"function", "function":send_message_function})
+tools.append({"type":"function","function":dice_roll_function})
 #-------------------------------
 # Tool Handler
 #-------------------------------
@@ -194,6 +211,10 @@ def handle_tool_calls(tool_calls):
         if(tool_name == "send_message"):
             send_message(args["message"])
             content = "I have sent message to mallika. Please expect some delay's"
+        elif function_name == "dice_roll":
+            content = f"rolled {dice_roll()}"
+        else:
+            content = f"unknown function name {function_name}"    
         tool_call = {
             "role":"tool",
             "content": content,
