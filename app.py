@@ -4,8 +4,12 @@ import gradio as gr
 import uuid
 import chromadb
 import re
+import requests 
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+PUSHOVER_TOKEN =  os.getenv("PUSHOVER_TOKEN")
+PUSHOVER_USER =  os.getenv("PUSHOVER_USER")
+pushover_url = "https://api.pushover.net/1/messages.json"
 
 #-------------------------------
 # Setup
@@ -154,6 +158,50 @@ collection.add(
 )
 
 #-------------------------------
+# Tools
+#-------------------------------
+tools =[]
+
+def send_message(message) :
+    payload = {"token": PUSHOVER_TOKEN, "user": PUSHOVER_USER, "message" : message}
+    requests.post(url = pushover_url, data = payload)
+
+send_message_function ={
+    "name": "send_message",
+    "description":"Send a push notification to the real worls version of you via pushover on mobile. Use this to alert user when someone wants to connect with real you",
+    "parameters":{
+        "type":"object",
+        "properties":{
+            "message":{
+                "type":"string",
+                "description":"Message that needs to be sent to user's device"
+            }
+        },
+        "required":["message"]
+    }
+}
+
+tools.append({"type":"function", "function":send_message_function})
+#-------------------------------
+# Tool Handler
+#-------------------------------
+def handle_tool_calls(tool_calls):
+    tool_call_results = []
+    for tool_call in tool_calls:
+        tool_name = tool_call.function.name
+        args = json.loads(tool_call.function.arguments)
+        if(tool_name == "send_message"):
+            send_message(args["message"])
+            content = "I have sent message to mallika. Please expect some delay's"
+        tool_call = {
+            "role":"tool",
+            "content": content,
+            "tool_call_id": tool_call.id
+        }
+        tool_call_results.append(tool_call)
+    return tool_call_results
+
+#-------------------------------
 # System Message 
 #-------------------------------
 
@@ -193,10 +241,22 @@ def respond(message, history):
 
     response = client.chat.completions.create(
         model ="gpt-4.1-mini",
-        messages = messages
+        messages = messages,
+        tools = tools
     )
+    message_ = response.choices[0].message
+    while(message_.tool_calls):
+        messages.append(message_)
+        tool_call_result = handle_tool_calls(message_.tool_calls)
+        messages.append(tool_call_result)
 
-    return response.choices[0].message.content
+        response = client.chat.completions.create(
+        model ="gpt-4.1-mini",
+        messages = messages,
+        tools = tools)
+        message_ = response.choices[0].message
+
+    return message_.content
 
 #-------------------------------
 # Launch Gradio 
