@@ -286,7 +286,7 @@ chunks= []
 metadatas = []
 
 for doc in documents:
-    chunks_ = split_text_into_chunks(doc["text"], 200, 50)
+    chunks_ = split_text_into_chunks(doc["text"], 500, 100)
     ids_ = [str(uuid.uuid4()) for _ in range(len(chunks_))]
     metadatas_ = [{"source":doc["source"], "chunk_index":i} for i in range(len(chunks_))]
 
