@@ -28,8 +28,8 @@ client = OpenAI()
 # 1. Load Document
 #-------------------------------
 
-professional_overview =load_dataset("mallikapalreddy/mallika_professional_experience", data_files=overview )
-hobbies =load_dataset("mallikapalreddy/mallika_professional_experience", data_files=hobbies )
+professional_overview =load_dataset("mallikapalreddy/mallika_professional_experience", data_files= "overview" )
+hobbies =load_dataset("mallikapalreddy/mallika_professional_experience", data_files= "hobbies" )
 
 #-------------------------------
 # Chunking function
