@@ -7,7 +7,7 @@ import re
 import requests 
 import json
 import random
-from huggingface_hub import hffs
+from datasets import load_dataset
 
 
 
@@ -28,8 +28,8 @@ client = OpenAI()
 # 1. Load Document
 #-------------------------------
 
-professional_overview =hffs.read_text("datasets/mallikapalreddy/mallika_professional_experience/resolve/main/overview")
-hobbies =hffs.read_text("datasets/mallikapalreddy/mallika_professional_experience/resolve/main/hobbies")
+professional_overview =load_dataset("mallikapalreddy/mallika_professional_experience", data_files=overview )
+hobbies =load_dataset("mallikapalreddy/mallika_professional_experience", data_files=hobbies )
 
 #-------------------------------
 # Chunking function
