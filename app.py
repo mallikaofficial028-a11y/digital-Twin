@@ -28,7 +28,7 @@ client = OpenAI()
 # RAG 
 # 1. Load Document
 #-------------------------------
-doc_files = { "Overview Document": "overview.txt"}
+doc_files = { "professional_overview": "overview.txt"}
 documents = []
 
 # Load data from datasets
@@ -89,7 +89,6 @@ def split_text_into_chunks(text: str, chunk_size: int = 200, overlap: int = 50) 
 #-------------------------------
 # RAG: Chunk, Embed and store in Chroma db 
 #-------------------------------
-documents = [{"text":professional_overview, "source":"Mallika's Professional overview"}]
 
 ids=[]
 chunks= []
