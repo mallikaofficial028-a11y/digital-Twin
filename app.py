@@ -7,7 +7,8 @@ import re
 import requests 
 import json
 import random
-from datasets import load_dataset
+from huggingface_hub import hf_hub_download
+
 
 
 HF_TOKEN= os.getenv("HF_TOKEN")
@@ -32,14 +33,15 @@ documents = []
 
 # Load data from datasets
 for source_name, filename in doc_files.items():
-    path = hf_hub_download(repo_id="mallikapalreddy/professional_overview",
-    filename=filename,
-    repo_type="dataset",
-    token=HF_TOKEN )
-    with open(path, "r") as f:
+    path = hf_hub_download(
+        repo_id="mallikapalreddy/professional_overview",
+        filename=filename,
+        repo_type="dataset",
+        token=HF_TOKEN )
+    with open(path, "r", encoding="utf-8") as f:
         text = f.read()
-        documents.append({"text": text, "source": source_name})
-        print(f"Loaded: {source_name}")
+    documents.append({"text": text, "source": source_name})
+    print(f"Loaded: {source_name}")
 
 
 #-------------------------------
